@@ -15,9 +15,12 @@ Questions:
    We can see this in the read() call.
 
 4. How does the client program end?
-   The while loop ends when read() returns 0 or 1 or less.
-   If read() returns -1, the program reports an error.
-   After that, it closes the socket and exits.
+   The client reads input from stdin in a while loop.
+   The loop continues while read() returns more than 1 byte.
+   When read() returns 0 (EOF), or 1, the loop ends.
+   If read() returns -1, an error is reported.
+   Finally, close(sfd) closes the socket and exit()
+   terminates the program.
 */
 
 #include <arpa/inet.h>

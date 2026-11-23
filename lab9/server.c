@@ -139,15 +139,20 @@ int main() {
     // 5. Create a thread
     pthread_t thread;
 
-    if (pthread_create(&thread, NULL, handle_client, client) != 0) {
-      perror("pthread_create");
+    int result = pthread_create(&thread, NULL, handle_client, client);
+
+    if (result != 0) {
+      fprintf(stderr, "pthread_create: %s\n", strerror(result));
       close(cfd);
       free(client);
       continue;
     }
 
     // 6. Detach the thread
-    pthread_detach(thread);
+
+    if (result != 0) {
+      fprintf(stderr, "pthread_detach: %s\n", strerror(result));
+    }
   }
 
   if (close(sfd) == -1) {
