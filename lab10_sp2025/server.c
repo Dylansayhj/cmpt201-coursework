@@ -72,7 +72,6 @@ The threads can repeatedly check their run flags,
 allowing them to stop when requested. It also prevents
 a worker thread from being stuck waiting for a message.
 */
-
 #include <arpa/inet.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -206,6 +205,7 @@ static void *run_client(void *args) {
 
       struct list_handle *list_handle = cargs->list_handle;
       // TODO: Safely use add_to_list to add new_node to the list
+
       pthread_mutex_lock(cargs->list_lock);
 
       add_to_list(list_handle, new_node);
@@ -245,7 +245,6 @@ static void *run_acceptor(void *args) {
         client_args[num_clients].run = true;
         client_args[num_clients].list_handle = aargs->list_handle;
         client_args[num_clients].list_lock = aargs->list_lock;
-        num_clients++;
 
         // TODO: Create a new thread to handle the client
         int result =
@@ -266,16 +265,9 @@ static void *run_acceptor(void *args) {
   // Shutdown and cleanup
   for (int i = 0; i < num_clients; i++) {
     // TODO: Set flag to stop the client thread
-    // // Shutdown and cleanup
-    for (int i = 0; i < num_clients; i++) {
-
-      // Tell the client thread to stop
-      client_args[i].run = false;
-
-      // Wait for the client thread to finish
-      pthread_join(threads[i], NULL);
-    }
+    client_args[i].run = false;
     // TODO: Wait for the client thread and close its socket
+    pthread_join(threads[i], NULL);
   }
 
   if (close(sfd) == -1) {
@@ -317,6 +309,7 @@ int main() {
       break;
     }
   }
+
   aargs.run = false;
   pthread_join(acceptor_thread, NULL);
 
